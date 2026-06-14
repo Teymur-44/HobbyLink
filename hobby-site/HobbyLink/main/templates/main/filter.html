@@ -1,0 +1,13 @@
+{% extends 'main/base_ma.html' %}
+
+{% block title %}HobbyLink{% endblock %}
+
+{% block content %}
+<!-- Иконка сверху по центру -->
+<div class="top-bar">
+    <a href="{% url 'home' %}">
+        <img src="{% static 'main/img/Home SVG Icon.svg' %}" class="home-icon">
+    </a>
+</div>
+
+{% endblock %}

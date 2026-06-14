@@ -1,0 +1,254 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}Чат события{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'chat/css/chat.css' %}">
+
+<div class="chat-container">
+
+    <div class="chat-nav">
+        <a href="{% url 'home' %}" class="main-btn">🏠 Главная</a>
+    </div>
+
+    <h1>Чат события: {{ event.title }}</h1>
+
+    <p>
+        🕒 {{ event.date|date:"d.m.Y" }}
+        {% if event.time %}
+            {{ event.time|time:"H:i" }}
+        {% endif %}
+    </p>
+
+    {% if event.description %}
+        <p>📝 {{ event.description }}</p>
+    {% endif %}
+<div class="notes-section">
+    <h3>📝 Заметки группы</h3>
+
+    <div id="notes-list">
+        {% for note in notes %}
+            <div class="note-card" id="note-{{ note.id }}">
+                <span>{{ note.text }}</span>
+
+                <button
+                    type="button"
+                    class="main-btn"
+                    onclick="deleteNote({{ note.id }})"
+                >
+                    ❌
+                </button>
+            </div>
+        {% empty %}
+            <p id="empty-notes">Пока заметок нет</p>
+        {% endfor %}
+    </div>
+
+    <div class="note-form">
+        <input
+            type="text"
+            id="note-input"
+            class="input-field"
+            placeholder="Новая заметка"
+        >
+
+        <button
+            type="button"
+            class="main-btn"
+            onclick="addNote()"
+        >
+            Добавить заметку
+        </button>
+    </div>
+</div>
+    <div id="chat-box" class="chat-box">
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.sender == request.user %}
+                    <div class="message-row my-message-row">
+                        <div class="message-bubble my-message">
+                            <p>{{ message.text|linebreaksbr }}</p>
+                            <small>{{ message.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="message-row other-message-row">
+                        <div class="message-bubble other-message">
+                            <b>{{ message.sender.username }}</b>
+                            <p>{{ message.text|linebreaksbr }}</p>
+                            <small>{{ message.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <p id="empty-chat">Сообщений пока нет</p>
+        {% endif %}
+    </div>
+
+    <div class="chat-form">
+        <textarea
+            id="message-input"
+            class="input-field"
+            placeholder="Введите сообщение"
+            rows="3"
+        ></textarea>
+
+        <button id="send-button" class="main-btn" type="button">
+            Отправить
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const eventId = "{{ event.id }}";
+    const currentUsername = "{{ request.user.username }}";
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+
+    const eventSocket = new WebSocket(
+        protocol + "://" + window.location.host + "/ws/event-chat/" + eventId + "/"
+    );
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function formatMessageText(text) {
+        return escapeHtml(text).replace(/\n/g, "<br>");
+    }
+
+    function createMessageElement(sender, message, createdAt) {
+        const messageRow = document.createElement("div");
+        const messageBubble = document.createElement("div");
+
+        messageRow.classList.add("message-row");
+        messageBubble.classList.add("message-bubble");
+
+        if (sender === currentUsername) {
+            messageRow.classList.add("my-message-row");
+            messageBubble.classList.add("my-message");
+        } else {
+            messageRow.classList.add("other-message-row");
+            messageBubble.classList.add("other-message");
+
+            const senderName = document.createElement("b");
+            senderName.textContent = sender;
+            messageBubble.appendChild(senderName);
+        }
+
+        const messageText = document.createElement("p");
+        messageText.innerHTML = formatMessageText(message);
+
+        const messageTime = document.createElement("small");
+        messageTime.textContent = createdAt;
+
+        messageBubble.appendChild(messageText);
+        messageBubble.appendChild(messageTime);
+        messageRow.appendChild(messageBubble);
+
+        return messageRow;
+    }
+
+    eventSocket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.type === "event_chat_message") {
+            const emptyText = document.querySelector("#empty-chat");
+
+            if (emptyText) {
+                emptyText.remove();
+            }
+
+            const chatBox = document.querySelector("#chat-box");
+
+            const messageElement = createMessageElement(
+                data.sender,
+                data.message,
+                data.created_at
+            );
+
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        if (data.type === "event_note_added") {
+    const emptyNotes = document.querySelector("#empty-notes");
+
+    if (emptyNotes) {
+        emptyNotes.remove();
+    }
+
+    const notesList = document.querySelector("#notes-list");
+
+    const noteCard = document.createElement("div");
+    noteCard.classList.add("note-card");
+    noteCard.id = "note-" + data.note_id;
+
+    const noteText = document.createElement("span");
+    noteText.textContent = data.note_text;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.classList.add("main-btn");
+    deleteButton.textContent = "❌";
+    deleteButton.onclick = function() {
+        deleteNote(data.note_id);
+    };
+
+    noteCard.appendChild(noteText);
+    noteCard.appendChild(deleteButton);
+    notesList.prepend(noteCard);
+}
+
+if (data.type === "event_note_deleted") {
+    const noteCard = document.querySelector("#note-" + data.note_id);
+
+    if (noteCard) {
+        noteCard.remove();
+    }
+}
+    };
+
+    document.querySelector("#send-button").onclick = function() {
+        const messageInput = document.querySelector("#message-input");
+        const message = messageInput.value;
+
+        if (message.trim() !== "") {
+            eventSocket.send(JSON.stringify({
+            "action": "message",
+            "message": message
+        }));
+            messageInput.value = "";
+        }
+    };
+function addNote() {
+    const noteInput = document.querySelector("#note-input");
+    const noteText = noteInput.value;
+
+    if (noteText.trim() !== "") {
+        eventSocket.send(JSON.stringify({
+            "action": "note_add",
+            "note": noteText
+        }));
+
+        noteInput.value = "";
+    }
+}
+
+function deleteNote(noteId) {
+    eventSocket.send(JSON.stringify({
+        "action": "note_delete",
+        "note_id": noteId
+    }));
+}
+    window.onload = function() {
+        const chatBox = document.querySelector("#chat-box");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    };
+</script>
+
+{% endblock %}

@@ -1,0 +1,391 @@
+body {
+    background-color: #d6d2b5;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.home-icon {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+
+/* ПОИСК */
+.search-form {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+
+    margin-bottom: 25px;
+}
+
+.input-field {
+    padding: 10px 12px;
+    font-size: 16px;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    min-width: 160px;
+    box-sizing: border-box;
+}
+
+.small-input {
+    width: 130px;
+}
+
+.search-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* КНОПКИ */
+.main-btn {
+    padding: 10px 18px;
+
+    background: #2d2d2d;
+    color: white;
+
+    border: none;
+    border-radius: 10px;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.main-btn:hover {
+    background: #444;
+}
+
+/* ОБЩАЯ СЕТКА */
+.home-layout {
+    display: flex;
+    gap: 25px;
+    align-items: flex-start;
+}
+
+/* ЛЕВАЯ ЧАСТЬ */
+.profiles-section {
+    flex: 1;
+}
+
+/* КАРТОЧКА ПОЛЬЗОВАТЕЛЯ */
+.profile-card {
+    display: grid;
+    grid-template-columns: 80px minmax(180px, 1.4fr) minmax(140px, 1fr) minmax(160px, 1fr) 120px;
+    gap: 18px;
+    align-items: center;
+
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+/* АВАТАР */
+.profile-avatar img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.profile-info h3 {
+    margin: 0 0 8px 0;
+}
+
+.profile-info p,
+.profile-hobbies p,
+.profile-hobbies li {
+    margin: 4px 0;
+}
+
+/* РЕКЛАМА */
+.ad-banner {
+    width: 300px;
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.ad-banner img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* ОТЗЫВЫ */
+.review-card {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.review-card p {
+    margin: 5px 0;
+}
+
+.review-card small {
+    color: #666;
+}
+
+/* СТАТУС ПОИСКА КОМПАНИИ */
+.looking-status {
+    color: green;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+/* ГАЛЕРЕЯ */
+.profile-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.profile-photo-card {
+    background: white;
+    border-radius: 15px;
+    padding: 10px;
+}
+
+.profile-photo-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* ПРОФИЛЬ */
+.profile-detail-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 25px;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.profile-main-card,
+.profile-info-card,
+.profile-section-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-sizing: border-box;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.profile-main-card {
+    text-align: center;
+}
+
+.profile-detail-avatar {
+    width: 170px;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 10px 0;
+}
+
+.profile-rating {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.profile-info-card p {
+    margin: 8px 0;
+}
+
+.profile-info-card h2,
+.profile-info-card h3 {
+    margin-top: 0;
+}
+
+.profile-section-card {
+    margin-bottom: 25px;
+}
+
+/* КНОПКИ ПРОФИЛЯ */
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.profile-actions form {
+    margin: 0;
+}
+
+/* АДАПТАЦИЯ */
+@media (max-width: 1000px) {
+    .home-layout {
+        flex-direction: column;
+    }
+
+    .profile-card {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+    }
+
+    .ad-banner {
+        width: 100%;
+    }
+
+    .ad-banner img {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 800px) {
+    .profile-detail-layout {
+        grid-template-columns: 1fr;
+    }
+}
+.profile-card .main-btn {
+    text-align: center;
+    white-space: normal;
+}
+.events-column {
+    width: 420px;
+    flex-shrink: 0;
+}
+
+.nearest-events {
+    width: 100%;
+    max-width: none;
+    background: transparent;
+    overflow: visible;
+    margin-bottom: 20px;
+}
+
+.nearest-event-card {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.nearest-event-card h4,
+.nearest-event-card p,
+.nearest-event-card li {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+.nearest-event-card form {
+    margin: 8px 0;
+}
+
+.nearest-event-card .main-btn {
+    display: inline-block;
+    margin: 5px 0;
+}
+.register-form {
+    max-width: 900px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.register-form h1 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.register-form p {
+    margin: 0 0 18px 0;
+}
+
+.register-form label {
+    font-weight: bold;
+}
+
+.register-form .input-field,
+.register-form input[type="text"],
+.register-form input[type="password"],
+.register-form input[type="number"],
+.register-form input[type="time"],
+.register-form input[type="file"],
+.register-form select,
+.register-form textarea {
+    width: 100%;
+    max-width: 100%;
+}
+
+.hobbies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px 15px;
+    margin: 10px 0 20px;
+}
+
+.hobby-item {
+    font-weight: normal !important;
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.register-form .main-btn {
+    width: 100%;
+    margin-top: 15px;
+    font-size: 16px;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+@media (max-width: 800px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.auth-container {
+    max-width: 500px;
+    margin: 50px auto;
+    background

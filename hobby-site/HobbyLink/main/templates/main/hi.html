@@ -1,0 +1,9 @@
+{% extends 'main/base_ma.html' %}
+
+{% block title %}Hi{% endblock %}
+
+{% block content %}
+    <meta http-equiv="refresh" content="3; url={% url 'home' %}">
+
+    <p>Привет, {{ request.user.username }}</p>
+{% endblock %}

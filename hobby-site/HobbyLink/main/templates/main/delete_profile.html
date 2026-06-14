@@ -1,0 +1,19 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+
+<h1>Удалить профиль?</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <button type="submit">
+        Удалить
+    </button>
+
+</form>
+
+{% endblock %}

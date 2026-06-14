@@ -1,0 +1,163 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}Редактировать профиль{% endblock %}
+
+{% block content %}
+
+<div class="top-bar">
+    <a href="{% url 'home' %}">
+        <img src="{% static 'main/img/Home SVG Icon.svg' %}" class="home-icon">
+    </a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="register-form">
+    {% csrf_token %}
+
+    <h1>Редактирование профиля</h1>
+
+    <div class="form-grid">
+
+        <div>
+            <p>
+                <label>Логин</label><br>
+                <input type="text" name="username" value="{{ profile.user.username }}" class="input-field">
+            </p>
+
+            <p>
+                <label>Новый пароль</label><br>
+                <input type="password" name="password" class="input-field">
+            </p>
+
+            <p>
+                <label>Фото</label><br>
+                <input type="file" name="image" class="input-field">
+            </p>
+
+            <p>
+                <label>О себе</label><br>
+                <textarea name="description" rows="5" class="input-field">{{ profile.description }}</textarea>
+            </p>
+
+            <p>
+                <label>Локация</label><br>
+                <input type="text" name="location" class="input-field" value="{{ profile.location }}">
+            </p>
+
+            <p>
+                <label>Город</label><br>
+                <input type="text" name="city" class="input-field" value="{{ profile.city }}">
+            </p>
+
+            <p>
+                <label>Район</label><br>
+                <input type="text" name="district" class="input-field" value="{{ profile.district }}">
+            </p>
+
+            <p>
+                <label>Улица</label><br>
+                <input type="text" name="street" class="input-field" value="{{ profile.street }}">
+            </p>
+        </div>
+
+        <div>
+            <p>
+                <label>Пол</label><br>
+                <select name="gender" class="input-field">
+                    <option value="">---------</option>
+                    <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Мужской</option>
+                    <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Женский</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Возраст</label><br>
+                <input type="number" name="age" class="input-field" min="10" max="100" value="{{ profile.age }}">
+            </p>
+
+            <p>
+                <label>Тип активности</label><br>
+                <select name="activity_type" class="input-field">
+                    <option value="online" {% if profile.activity_type == 'online' %}selected{% endif %}>Онлайн</option>
+                    <option value="offline" {% if profile.activity_type == 'offline' %}selected{% endif %}>Офлайн</option>
+                    <option value="both" {% if profile.activity_type == 'both' %}selected{% endif %}>Оба варианта</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Уровень</label><br>
+                <select name="skill_level" class="input-field">
+                    <option value="beginner" {% if profile.skill_level == 'beginner' %}selected{% endif %}>Новичок</option>
+                    <option value="middle" {% if profile.skill_level == 'middle' %}selected{% endif %}>Средний</option>
+                    <option value="pro" {% if profile.skill_level == 'pro' %}selected{% endif %}>Профессионал</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Когда свободен</label><br>
+                <select name="availability" class="input-field">
+                    <option value="">---------</option>
+                    <option value="morning" {% if profile.availability == 'morning' %}selected{% endif %}>Утром</option>
+                    <option value="evening" {% if profile.availability == 'evening' %}selected{% endif %}>Вечером</option>
+                    <option value="weekend" {% if profile.availability == 'weekend' %}selected{% endif %}>Выходные</option>
+                    <option value="free_now" {% if profile.availability == 'free_now' %}selected{% endif %}>Сейчас свободен</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Конкретное время</label><br>
+                <input type="time" name="availability_time" class="input-field" value="{{ profile.availability_time|time:'H:i' }}">
+            </p>
+
+            <p>
+                <label>Своё хобби</label><br>
+                <input type="text" name="custom_hobby" class="input-field" value="{{ profile.custom_hobby }}">
+            </p>
+
+            <p>
+                <label>
+                    <input
+                        type="checkbox"
+                        name="is_looking_for_company"
+                        {% if profile.is_looking_for_company %}checked{% endif %}
+                    >
+                    Сейчас ищу компанию
+                </label>
+            </p>
+
+            <p>
+                <label>Фото работ / результатов</label><br>
+                <input
+                    type="file"
+                    name="profile_photos"
+                    class="input-field"
+                    multiple
+                    accept="image/*"
+                >
+            </p>
+        </div>
+
+    </div>
+
+    <p><label>Хобби</label></p>
+
+    <div class="hobbies-grid">
+        {% for hobby in hobbies %}
+            <label class="hobby-item">
+                <input
+                    type="checkbox"
+                    name="hobbies"
+                    value="{{ hobby.id }}"
+                    {% if hobby in profile.hobbies.all %}checked{% endif %}
+                >
+                {{ hobby.name }}
+            </label>
+        {% empty %}
+            <span>Хобби пока не добавлены</span>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="main-btn">Сохранить</button>
+</form>
+
+{% endblock %}

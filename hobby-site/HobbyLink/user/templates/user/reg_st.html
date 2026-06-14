@@ -1,0 +1,89 @@
+{% extends 'user/base.html' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+
+<form method="post" enctype="multipart/form-data" class="register-form">
+    {% csrf_token %}
+
+    <h1>Регистрация</h1>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <div class="form-grid">
+
+        <div>
+            <p><label>Логин</label><br><input type="text" name="username" class="input-field"></p>
+            <p><label>Пароль</label><br><input type="password" name="password" class="input-field"></p>
+            <p><label>Фото</label><br><input type="file" name="image" class="input-field"></p>
+            <p><label>О себе</label><br><textarea name="description" rows="5" class="input-field"></textarea></p>
+            <p><label>Локация</label><br><input type="text" name="location" class="input-field"></p>
+            <p><label>Город</label><br><input type="text" name="city" class="input-field"></p>
+            <p><label>Район</label><br><input type="text" name="district" class="input-field"></p>
+            <p><label>Улица</label><br><input type="text" name="street" class="input-field"></p>
+        </div>
+
+        <div>
+            <p>
+                <label>Пол</label><br>
+                <select name="gender" class="input-field">
+                    <option value="">---------</option>
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                </select>
+            </p>
+
+            <p><label>Возраст</label><br><input type="number" name="age" class="input-field" min="10" max="100"></p>
+
+            <p>
+                <label>Тип активности</label><br>
+                <select name="activity_type" class="input-field">
+                    <option value="online">Онлайн</option>
+                    <option value="offline">Офлайн</option>
+                    <option value="both">Оба варианта</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Уровень</label><br>
+                <select name="skill_level" class="input-field">
+                    <option value="beginner">Новичок</option>
+                    <option value="middle">Средний</option>
+                    <option value="pro">Профессионал</option>
+                </select>
+            </p>
+
+            <p>
+                <label>Когда свободен</label><br>
+                <select name="availability" class="input-field">
+                    <option value="">---------</option>
+                    <option value="morning">Утром</option>
+                    <option value="evening">Вечером</option>
+                    <option value="weekend">Выходные</option>
+                    <option value="free_now">Сейчас свободен</option>
+                </select>
+            </p>
+
+            <p><label>Конкретное время</label><br><input type="time" name="availability_time" class="input-field"></p>
+            <p><label>Своё хобби</label><br><input type="text" name="custom_hobby" class="input-field"></p>
+        </div>
+
+    </div>
+
+    <p><label>Хобби</label></p>
+
+    <div class="hobbies-grid">
+        {% for hobby in hobbies %}
+            <label class="hobby-item">
+                <input type="checkbox" name="hobbies" value="{{ hobby.id }}">
+                {{ hobby.name }}
+            </label>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="main-btn">Зарегистрироваться</button>
+</form>
+{% endblock %}

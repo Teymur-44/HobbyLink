@@ -1,0 +1,17 @@
+{% extends 'user/base.html' %}
+
+{% block title %}HobbyLink{% endblock %}
+
+{% block content %}
+
+<div class="center-box">
+    <a href="{% url 'register' %}">
+        <button class="main-btn">Регистрироваться</button>
+    </a>
+
+    <a href="{% url 'login' %}">
+        <button class="main-btn">Войти</button>
+    </a>
+</div>
+
+{% endblock %}

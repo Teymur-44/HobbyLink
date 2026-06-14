@@ -1,0 +1,432 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}HobbyLink{% endblock %}
+
+{% block content %}
+
+<div class="top-bar">
+    <a href="{% url 'profile_detail' profile.user.id %}">
+        {% if profile.image %}
+            <img src="{{ profile.image.url }}" class="home-icon">
+        {% else %}
+            <img src="{% static 'main/img/default.svg' %}" class="home-icon">
+        {% endif %}
+    </a>
+
+    <a href="{% url 'chat_list' %}" class="main-btn">
+        🔔
+        <span id="unread-count">
+            {% if unread_messages > 0 %}
+                ({{ unread_messages }})
+            {% endif %}
+        </span>
+    </a>
+    {% if event_requests_count > 0 %}
+    <span class="request-badge">
+        📨 {{ event_requests_count }}
+    </span>
+{% endif %}
+    <a href="{% url 'toggle_company_status' %}" class="main-btn">
+    {% if profile.is_looking_for_company %}
+        🟢 Ищу компанию
+    {% else %}
+        ⚪ Не ищу компанию
+    {% endif %}
+    </a>
+</div>
+
+<h1>HobbyLink</h1>
+
+<div class="nearest-events">
+    <h3>➕ Создать публичное событие</h3>
+
+    <form method="post" action="{% url 'create_public_event' %}">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="title"
+            class="input-field"
+            placeholder="Название события"
+            required
+        >
+
+        <input
+            type="date"
+            name="date"
+            class="input-field"
+            required
+        >
+
+        <input
+            type="time"
+            name="time"
+            class="input-field"
+        >
+
+        <textarea
+            name="description"
+            class="input-field"
+            placeholder="Описание события"
+            rows="2"
+        ></textarea>
+
+        <button type="submit" class="main-btn">
+            Создать событие
+        </button>
+    </form>
+</div>
+
+<form method="get" class="search-form">
+    <input type="text" name="hobby" class="input-field" value="{{ request.GET.hobby }}" placeholder="Хобби">
+
+<input type="text" name="city" class="input-field" value="{{ request.GET.city }}" placeholder="Город">
+
+<input type="text" name="district" class="input-field" value="{{ request.GET.district }}" placeholder="Район">
+
+<input type="text" name="street" class="input-field" value="{{ request.GET.street }}" placeholder="Улица">
+
+    <select name="activity_type" class="input-field">
+        <option value="">Тип активности</option>
+        <option value="online" {% if request.GET.activity_type == 'online' %}selected{% endif %}>Онлайн</option>
+        <option value="offline" {% if request.GET.activity_type == 'offline' %}selected{% endif %}>Офлайн</option>
+        <option value="both" {% if request.GET.activity_type == 'both' %}selected{% endif %}>Оба варианта</option>
+    </select>
+
+    <select name="skill_level" class="input-field">
+        <option value="">Уровень</option>
+        <option value="beginner" {% if request.GET.skill_level == 'beginner' %}selected{% endif %}>Новичок</option>
+        <option value="middle" {% if request.GET.skill_level == 'middle' %}selected{% endif %}>Средний</option>
+        <option value="pro" {% if request.GET.skill_level == 'pro' %}selected{% endif %}>Профессионал</option>
+    </select>
+
+    <select name="availability" class="input-field">
+        <option value="">Когда свободен</option>
+        <option value="morning" {% if request.GET.availability == 'morning' %}selected{% endif %}>Утром</option>
+        <option value="evening" {% if request.GET.availability == 'evening' %}selected{% endif %}>Вечером</option>
+        <option value="weekend" {% if request.GET.availability == 'weekend' %}selected{% endif %}>Выходные</option>
+        <option value="free_now" {% if request.GET.availability == 'free_now' %}selected{% endif %}>Сейчас свободен</option>
+    </select>
+
+    <select name="gender" class="input-field">
+        <option value="">Пол</option>
+        <option value="male" {% if request.GET.gender == 'male' %}selected{% endif %}>Мужской</option>
+        <option value="female" {% if request.GET.gender == 'female' %}selected{% endif %}>Женский</option>
+    </select>
+
+    <input type="number" name="age_min" class="input-field small-input" min="10" max="100" value="{{ request.GET.age_min }}" placeholder="Возраст от">
+
+    <input type="number" name="age_max" class="input-field small-input" min="10" max="100" value="{{ request.GET.age_max }}" placeholder="Возраст до">
+
+    <label>
+    <input
+        type="checkbox"
+        name="looking_for_company"
+        value="1"
+        {% if request.GET.looking_for_company %}checked{% endif %}
+    >
+    Только те, кто ищет компанию
+</label>
+
+    <select name="sort" class="input-field">
+    <option value="">Сортировка</option>
+    <option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+    <option value="new" {% if request.GET.sort == 'new' %}selected{% endif %}>Новые пользователи</option>
+</select>
+
+    <button type="submit" class="main-btn">Найти</button>
+    <a href="{% url 'home' %}" class="main-btn">Сбросить</a>
+</form>
+
+<hr>
+
+<div class="home-layout">
+
+    <div class="profiles-section">
+        <h2>Рекомендуемые пользователи рядом с вами</h2>
+
+        {% for p in profiles %}
+            <div class="profile-card">
+
+                <div class="profile-avatar">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}">
+                    {% else %}
+                        <img src="{% static 'main/img/default.svg' %}">
+                    {% endif %}
+                </div>
+
+                <div class="profile-info">
+                    <h3>{{ p.user.username }}</h3>
+
+                    {% if p.is_looking_for_company %}
+                        <p class="looking-status">🟢 Ищу компанию</p>
+                    {% endif %}
+
+                    <p>
+                        Рейтинг: {{ p.get_rating|floatformat:1 }} ⭐
+                        ({{ p.get_reviews_count }} отзывов)
+                    </p>
+                    <p>
+                        Локация:
+                        {% if p.city %}
+                            {{ p.city }}
+                        {% elif p.location %}
+                            {{ p.location }}
+                        {% else %}
+                            Не указано
+                        {% endif %}
+                    </p>
+                    <p>{{ p.description }}</p>
+                </div>
+
+                <div class="profile-info">
+                    <p>{{ p.get_activity_type_display }}</p>
+                    <p>{{ p.get_skill_level_display }}</p>
+                    <p>{{ p.get_gender_display }}</p>
+                    <p>Возраст: {{ p.age }}</p>
+                </div>
+
+                <div class="profile-hobbies">
+                    <p>Хобби:</p>
+                    <ul>
+                        {% for hobby in p.hobbies.all %}
+                            <li>{{ hobby.name }}</li>
+                        {% empty %}
+                            <li>Хобби не указаны</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if p.custom_hobby %}
+                        <p>{{ p.custom_hobby }}</p>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'profile_detail' p.user.id %}" class="main-btn">
+                    Открыть профиль
+                </a>
+
+            </div>
+        {% empty %}
+            <p>Пользователи не найдены</p>
+        {% endfor %}
+    </div>
+<div class="events-column">
+        <div class="ad-banner">
+        <p>Реклама (партнёрская ссылка)</p>
+
+        <a href="https://tbank.ru/baf/5W6zCORuWbK" target="_blank">
+            <img src="{% static 'main/img/tbank_banner.png' %}">
+        </a>
+    </div>
+
+    <div class="nearest-events">
+        <h3>📅 Ближайшие события</h3>
+
+{% if nearest_events %}
+    {% for event in nearest_events %}
+        <div class="nearest-event-card">
+            <h4>📅 {{ event.title }}</h4>
+
+<p>
+    {% if event.room %}
+        💬 Чат с
+        {% if event.room.user1 == request.user %}
+            {{ event.room.user2.username }}
+        {% else %}
+            {{ event.room.user1.username }}
+        {% endif %}
+    {% else %}
+        🌍 Публичное событие
+    {% endif %}
+</p>
+
+            <p>
+                🕒 {{ event.date|date:"d.m.Y" }}
+                {% if event.time %}
+                    {{ event.time|time:"H:i" }}
+                {% endif %}
+            </p>
+
+            {% if event.description %}
+                <p>📝 {{ event.description }}</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <p>Событий пока нет</p>
+{% endif %}
+    </div>
+        <div class="nearest-events">
+    <h3>🌍 Публичные события</h3>
+
+    {% if public_events %}
+
+        {% for event in public_events %}
+
+            <div class="nearest-event-card">
+
+                <h4>📅 {{ event.title }}</h4>
+
+                <p>
+                    👤 Организатор:
+                    {{ event.creator.username }}
+                </p>
+
+                <p>
+                    🕒 {{ event.date|date:"d.m.Y" }}
+
+                    {% if event.time %}
+                        {{ event.time|time:"H:i" }}
+                    {% endif %}
+                </p>
+
+                {% if event.description %}
+                    <p>📝 {{ event.description }}</p>
+                {% endif %}
+                <p><b>Участники:</b></p>
+
+                <ul>
+                    {% if event.creator %}
+                        <li>👑 {{ event.creator.username }} — организатор</li>
+                    {% endif %}
+
+                    {% for participant in event.participants.all %}
+<li>
+    👤 {{ participant.user.username }}
+
+    {% if event.creator == request.user %}
+        <form
+            method="post"
+            action="{% url 'remove_participant' event.id participant.user.id %}"
+            style="display:inline;"
+        >
+            {% csrf_token %}
+            <button type="submit">
+                ❌
+            </button>
+        </form>
+    {% endif %}
+</li>                    {% empty %}
+                        <li>Пока нет участников</li>
+                    {% endfor %}
+                </ul>
+                {% if event.creator == request.user %}
+
+    <p>👑 Вы организатор этого события</p>
+    <a href="{% url 'event_chat_page' event.id %}" class="main-btn">
+        Перейти в чат события
+    </a>
+    <form method="post" action="{% url 'delete_event' event.id %}">
+        {% csrf_token %}
+        <button type="submit" class="main-btn">
+            Удалить событие
+        </button>
+    </form>
+
+{% elif event.id in accepted_event_ids %}
+
+    <p>✅ Вы участник</p>
+                <a href="{% url 'event_chat_page' event.id %}" class="main-btn">
+                    Перейти в чат события
+                </a>
+<form method="post" action="{% url 'leave_event' event.id %}">
+    {% csrf_token %}
+    <button type="submit" class="main-btn">
+        Покинуть событие
+    </button>
+</form>
+    <a href="{% url 'chat_page' event.creator.id %}" class="main-btn">
+        Написать организатору
+    </a>
+
+{% elif event.id in requested_event_ids %}
+
+    <p>⏳ Заявка отправлена</p>
+
+    <a href="{% url 'chat_page' event.creator.id %}" class="main-btn">
+        Написать организатору
+    </a>
+
+{% else %}
+
+    <form method="post" action="{% url 'send_event_request' event.id %}">
+        {% csrf_token %}
+        <button type="submit" class="main-btn">
+            Подать заявку
+        </button>
+    </form>
+
+    <a href="{% url 'chat_page' event.creator.id %}" class="main-btn">
+        Написать организатору
+    </a>
+
+{% endif %}
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Публичных событий пока нет</p>
+
+    {% endif %}
+</div>
+    <div class="nearest-events">
+    <h3>📨 Заявки на мои события</h3>
+
+    {% if event_requests %}
+        {% for req in event_requests %}
+            <div class="nearest-event-card">
+                <h4>{{ req.event.title }}</h4>
+
+                <p>
+                    👤 Пользователь:
+                    {{ req.user.username }}
+                </p>
+
+                <form method="post" action="{% url 'accept_event_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="main-btn">
+                        Принять
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'reject_event_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="main-btn">
+                        Отклонить
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Заявок пока нет</p>
+    {% endif %}
+</div>
+    </div>
+</div>
+
+
+
+<script>
+    const notificationProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+
+    const notificationSocket = new WebSocket(
+        notificationProtocol + "://" + window.location.host + "/ws/notifications/"
+    );
+
+    notificationSocket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        const unreadCount = document.querySelector("#unread-count");
+
+        if (data.count > 0) {
+            unreadCount.textContent = "(" + data.count + ")";
+        } else {
+            unreadCount.textContent = "";
+        }
+    };
+</script>
+
+{% endblock %}

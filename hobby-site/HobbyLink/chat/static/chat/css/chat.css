@@ -1,0 +1,321 @@
+/* =========================
+   СТРАНИЦА ЧАТА
+========================= */
+
+.chat-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.chat-nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.chat-box {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-bottom: 15px;
+}
+
+/* =========================
+   СООБЩЕНИЯ
+========================= */
+
+.message-row {
+    display: flex;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.my-message-row {
+    justify-content: flex-end;
+}
+
+.other-message-row {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 60%;
+    min-width: 50px;
+    padding: 10px 14px;
+    border-radius: 14px;
+
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+}
+
+.my-message {
+    background: #2d2d2d;
+    color: white;
+}
+
+.other-message {
+    background: #e8e8e8;
+    color: black;
+}
+
+.message-bubble p {
+    margin: 0 0 5px 0;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.message-bubble small {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.chat-image {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    margin: 8px 0;
+    object-fit: contain;
+}
+
+/* =========================
+   ФОРМА ОТПРАВКИ
+========================= */
+
+.chat-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-form textarea {
+    grid-column: 1 / 2;
+
+    padding: 10px;
+    font-size: 16px;
+
+    min-height: 70px;
+    max-height: 140px;
+
+    resize: vertical;
+
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.chat-form input[type="file"] {
+    grid-column: 1 / 2;
+}
+
+.chat-form button {
+    grid-column: 2 / 3;
+    grid-row: 1 / 3;
+    align-self: center;
+}
+
+/* =========================
+   ЗАМЕТКИ И КАЛЕНДАРЬ
+========================= */
+
+.notes-section {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.note-card {
+    background: #f3f3f3;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+
+    overflow-wrap: anywhere;
+}
+
+.note-card p {
+    overflow-wrap: anywhere;
+}
+
+.note-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    align-items: flex-start;
+}
+
+.note-form textarea,
+.note-form input {
+    padding: 10px;
+    font-size: 16px;
+}
+
+/* =========================
+   СТАТУС ОНЛАЙН
+========================= */
+
+.online-status {
+    color: green;
+    font-weight: bold;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.offline-status {
+    color: #666;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+/* =========================
+   СПИСОК ЧАТОВ
+========================= */
+
+.chat-list {
+    max-width: 900px;
+    margin-top: 20px;
+}
+
+.chat-list-card {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) 150px;
+    gap: 20px;
+    align-items: center;
+
+    background: white;
+    border-radius: 15px;
+
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.chat-list-card h3 {
+    margin: 0;
+    font-size: 22px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.last-message {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.last-message p {
+    margin: 0 0 5px 0;
+
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.last-message small {
+    color: #666;
+}
+
+.chat-list-card .main-btn {
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* =========================
+   НЕПРОЧИТАННЫЕ
+========================= */
+
+.unread-badge {
+    display: inline-block;
+    background: red;
+    color: white;
+
+    padding: 5px 10px;
+    border-radius: 10px;
+
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* =========================
+   АДАПТАЦИЯ
+========================= */
+
+@media (max-width: 900px) {
+    .chat-list-card {
+        grid-template-columns: 1fr;
+    }
+
+    .last-message p {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .chat-form {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-form textarea,
+    .chat-form input[type="file"],
+    .chat-form button {
+        grid-column: 1 / 2;
+        grid-row: auto;
+    }
+
+    .chat-form button {
+        width: 100%;
+    }
+
+    .note-form {
+        flex-direction: column;
+    }
+
+    .note-form textarea,
+    .note-form input,
+    .note-form button {
+        width: 100%;
+    }
+
+    .message-bubble {
+        max-width: 85%;
+    }
+}
+.chat-file {
+    display: block;
+    margin: 8px 0;
+    color: inherit;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+.notes-section {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.note-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+
+    background: #f5f5f5;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+.note-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}

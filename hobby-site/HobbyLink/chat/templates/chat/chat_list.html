@@ -1,0 +1,104 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}Мои чаты{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'chat/css/chat.css' %}">
+
+<h1>Мои чаты</h1>
+
+<div class="chat-list">
+
+    {% for room in rooms %}
+
+        {% if room.user1 == request.user %}
+            {% with other_user=room.user2 %}
+                <div class="chat-list-card">
+
+                    <div>
+                        <h3>{{ other_user.username }}</h3>
+
+                        {% if room.unread_count > 0 %}
+                            <p class="unread-badge">
+                                Новых сообщений: {{ room.unread_count }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {% with last_message=room.messages.last %}
+                        {% if last_message %}
+                            <div class="last-message">
+                                <p>
+                                    <b>Последнее сообщение:</b>
+                                    {{ last_message.text }}
+                                </p>
+
+                                <small>
+                                    {{ last_message.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                        {% else %}
+                            <p>Сообщений пока нет</p>
+                        {% endif %}
+                    {% endwith %}
+
+                    <a href="{% url 'chat_page' other_user.id %}" class="main-btn">
+                        Открыть чат
+                    </a>
+
+                </div>
+            {% endwith %}
+        {% else %}
+            {% with other_user=room.user1 %}
+                <div class="chat-list-card">
+
+                    <div>
+                        <h3>{{ other_user.username }}</h3>
+
+                        {% if room.unread_count > 0 %}
+                            <p class="unread-badge">
+                                Новых сообщений: {{ room.unread_count }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {% with last_message=room.messages.last %}
+                        {% if last_message %}
+                            <div class="last-message">
+                                <p>
+                                    <b>Последнее сообщение:</b>
+                                    {{ last_message.text }}
+                                </p>
+
+                                <small>
+                                    {{ last_message.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                        {% else %}
+                            <p>Сообщений пока нет</p>
+                        {% endif %}
+                    {% endwith %}
+
+                    <a href="{% url 'chat_page' other_user.id %}" class="main-btn">
+                        Открыть чат
+                    </a>
+
+                </div>
+            {% endwith %}
+        {% endif %}
+
+    {% empty %}
+        <p>У вас пока нет чатов</p>
+    {% endfor %}
+
+</div>
+
+<br>
+
+<a href="{% url 'home' %}" class="main-btn">
+    На главную
+</a>
+
+{% endblock %}

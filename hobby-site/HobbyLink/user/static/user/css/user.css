@@ -1,0 +1,114 @@
+body {
+    background-color: #d6d2b5;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* Центрирование */
+.center-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    /* центр по вертикали */
+    justify-content: center;
+
+    height: 80vh; /* чуть выше центра */
+}
+
+/* Кнопки */
+.main-btn {
+    padding: 12px 30px;
+    margin: 10px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    border: None;
+    border-radius: 8px;
+
+    background-color: #4CAF50;
+    color: white;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+/* Ховер эффект */
+.main-btn:hover {
+    background-color: #45a049;
+    transform: scale(1.05);
+}
+
+/* Контейнер формы */
+.form-box {
+    display: flex;
+    flex-direction: column;
+    max-width: 300px;
+
+    margin: 100px auto; /* центр + отступ сверху */
+}
+
+/* Контейнер формы */
+.form-bock {
+    display: flex;
+    flex-direction: column;
+    max-width: 300px;
+
+    margin: 100px auto; /* центр + отступ сверху */
+}
+
+/* Подписи */
+.form-box label {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+/* Поля ввода */
+.input-field {
+    padding: 12px;
+    margin-top: 5px;
+
+    border: 2px solid #ccc;
+    border-radius: 6px;
+
+    font-size: 28px;
+
+    outline: None;
+    transition: 0.3s;
+}
+
+/* Эффект при фокусе */
+.input-field:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 5px #4CAF50;
+}
+
+/* Кнопка */
+.main-bt {
+    margin-top: 20px;
+    padding: 12px;
+
+    background-color: #4CAF50;
+    color: white;
+
+    border: none;
+    border-radius: 6px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* hover */
+.main-btn:hover {
+    background-color: #45a049;
+}
+
+.error-message {
+    color: red;
+    margin-bottom: 10px;
+}

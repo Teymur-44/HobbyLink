@@ -1,0 +1,185 @@
+{% extends 'main/base_ma.html' %}
+{% load static %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+
+<div class="top-bar">
+    <a href="{% url 'home' %}">
+        <img src="{% static 'main/img/Home SVG Icon.svg' %}" class="home-icon">
+    </a>
+</div>
+
+<div class="profile-detail-layout">
+
+    <div class="profile-main-card">
+        <h1>{{ profile.user.username }}</h1>
+
+        {% if profile.image %}
+            <img src="{{ profile.image.url }}" class="profile-detail-avatar">
+        {% else %}
+            <img src="{% static 'main/img/default.svg' %}" class="profile-detail-avatar">
+        {% endif %}
+
+        <p class="profile-rating">
+            Рейтинг: {{ profile.get_rating|floatformat:1 }} ⭐
+            ({{ profile.get_reviews_count }} отзывов)
+        </p>
+
+        {% if profile.is_looking_for_company %}
+            <p class="looking-status">🟢 Ищу компанию</p>
+        {% endif %}
+    </div>
+
+    <div class="profile-info-card">
+        <h2>Информация</h2>
+
+        <p><b>О себе:</b> {{ profile.description|default:"Не указано" }}</p>
+        <p><b>Локация:</b> {{ profile.location|default:"Не указано" }}</p>
+        <p><b>Город:</b> {{ profile.city|default:"Не указан" }}</p>
+        <p><b>Район:</b> {{ profile.district|default:"Не указан" }}</p>
+        <p><b>Улица:</b> {{ profile.street|default:"Не указана" }}</p>
+        <p><b>Возраст:</b> {{ profile.age|default:"Не указано" }}</p>
+        <p><b>Пол:</b> {{ profile.get_gender_display|default:"Не указано" }}</p>
+        <p><b>Тип активности:</b> {{ profile.get_activity_type_display }}</p>
+        <p><b>Уровень:</b> {{ profile.get_skill_level_display }}</p>
+        <p><b>Когда свободен:</b> {{ profile.get_availability_display|default:"Не указано" }}</p>
+        <p><b>Время:</b> {{ profile.availability_time|default:"Не указано" }}</p>
+        <p><b>Дата регистрации:</b> {{ profile.date_registered|date:"d.m.Y H:i" }}</p>
+
+        <h3>Хобби</h3>
+        <ul>
+            {% for hobby in profile.hobbies.all %}
+                <li>{{ hobby.name }}</li>
+            {% empty %}
+                <li>Хобби не указаны</li>
+            {% endfor %}
+        </ul>
+
+        {% if profile.custom_hobby %}
+            <p><b>Своё хобби:</b> {{ profile.custom_hobby }}</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="profile-section-card">
+    <h2>Работы / результаты</h2>
+
+    {% if profile.photos.all %}
+        <div class="profile-gallery">
+            {% for photo in profile.photos.all %}
+                <div class="profile-photo-card">
+                    <img src="{{ photo.image.url }}" alt="Фото работы">
+
+                    {% if is_my_profile %}
+                        <form method="post" action="{% url 'delete_profile_photo' photo.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="main-btn">
+                                Удалить
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Фотографий пока нет</p>
+    {% endif %}
+</div>
+
+{% if is_my_profile %}
+
+<div class="profile-actions">
+
+    <a href="{% url 'profile_change' profile.user.id %}" class="main-btn">
+        Редактировать профиль
+    </a>
+
+    <a href="{% url 'chat_list' %}" class="main-btn">
+        Мои чаты
+    </a>
+
+    <form method="post" action="{% url 'logout_page' %}">
+        {% csrf_token %}
+        <button type="submit" class="main-btn">
+            Выйти из аккаунта
+        </button>
+    </form>
+
+    <form method="post" action="{% url 'delete_profile' profile.user.id %}">
+        {% csrf_token %}
+        <button type="submit" class="main-btn">
+            Удалить профиль
+        </button>
+    </form>
+
+</div>
+{% else %}
+
+    <a href="{% url 'chat_page' profile.user.id %}" class="main-btn">
+        Написать сообщение
+    </a>
+
+    <hr>
+
+    <h2>Оставить отзыв</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Оценка:</label>
+        <select name="value" class="input-field" required>
+            <option value="">Выберите оценку</option>
+            <option value="5" {% if my_rating.value == 5 %}selected{% endif %}>5 ⭐ Отлично</option>
+            <option value="4" {% if my_rating.value == 4 %}selected{% endif %}>4 ⭐ Хорошо</option>
+            <option value="3" {% if my_rating.value == 3 %}selected{% endif %}>3 ⭐ Нормально</option>
+            <option value="2" {% if my_rating.value == 2 %}selected{% endif %}>2 ⭐ Плохо</option>
+            <option value="1" {% if my_rating.value == 1 %}selected{% endif %}>1 ⭐ Очень плохо</option>
+        </select>
+
+        <br><br>
+
+        <label>Отзыв:</label>
+        <br>
+        <textarea
+            name="comment"
+            class="input-field"
+            rows="4"
+            placeholder="Напишите отзыв"
+        >{% if my_rating %}{{ my_rating.comment }}{% endif %}</textarea>
+
+        <br><br>
+
+        <button type="submit" class="main-btn">
+            Сохранить отзыв
+        </button>
+    </form>
+
+{% endif %}
+
+<hr>
+
+<h2>Отзывы</h2>
+
+{% if reviews %}
+    {% for review in reviews %}
+        <div class="review-card">
+            <p>
+                <b>{{ review.from_user.username }}</b>
+                поставил оценку {{ review.value }} ⭐
+            </p>
+
+            {% if review.comment %}
+                <p>{{ review.comment }}</p>
+            {% endif %}
+
+            <small>{{ review.created_at|date:"d.m.Y H:i" }}</small>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>Отзывов пока нет</p>
+{% endif %}
+
+{% endblock %}
